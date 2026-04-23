@@ -1,0 +1,400 @@
+@startuml DiagramaClases_LavadoVehiculos
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F9F9F9
+  BorderColor #333333
+  ArrowColor #333333
+  FontName Arial
+  FontSize 12
+}
+skinparam package {
+  BackgroundColor #EEF2FF
+  BorderColor #6366F1
+  FontColor #3730A3
+  FontStyle Bold
+}
+
+' ==================== ENUMS ====================
+
+enum EstadoOrden {
+  REGISTRADA
+  EN_PROCESO
+  FINALIZADA
+  ENTREGADA
+  CANCELADA
+}
+
+enum TipoVehiculo {
+  MOTO
+  AUTOMOVIL
+  CAMIONETA
+  BUS
+  CAMION
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA_CREDITO
+  TARJETA_DEBITO
+  TRANSFERENCIA
+  NEQUI
+  DAVIPLATA
+}
+
+' ==================== MODEL ====================
+
+package "model" {
+
+  class Cliente {
+    - id : Long
+    - nombre : String
+    - apellido : String
+    - cedula : String
+    - telefono : String
+    - email : String
+    + getId() : Long
+    + getNombre() : String
+    + getApellido() : String
+    + getCedula() : String
+    + getTelefono() : String
+    + getEmail() : String
+    + setId(Long) : void
+    + setNombre(String) : void
+    + setApellido(String) : void
+    + setCedula(String) : void
+    + setTelefono(String) : void
+    + setEmail(String) : void
+  }
+
+  class Vehiculo {
+    - id : Long
+    - placa : String
+    - marca : String
+    - modelo : String
+    - color : String
+    - tipoVehiculo : TipoVehiculo
+    + getId() : Long
+    + getPlaca() : String
+    + getMarca() : String
+    + getModelo() : String
+    + getColor() : String
+    + getTipoVehiculo() : TipoVehiculo
+    + setId(Long) : void
+    + setPlaca(String) : void
+    + setMarca(String) : void
+    + setModelo(String) : void
+    + setColor(String) : void
+    + setTipoVehiculo(TipoVehiculo) : void
+  }
+
+  class Servicio {
+    - id : Long
+    - nombre : String
+    - descripcion : String
+    - precio : BigDecimal
+    - activo : Boolean
+    + getId() : Long
+    + getNombre() : String
+    + getDescripcion() : String
+    + getPrecio() : BigDecimal
+    + getActivo() : Boolean
+    + setId(Long) : void
+    + setNombre(String) : void
+    + setDescripcion(String) : void
+    + setPrecio(BigDecimal) : void
+    + setActivo(Boolean) : void
+  }
+
+  class Orden {
+    - id : Long
+    - fechaCreacion : LocalDateTime
+    - fechaFinalizacion : LocalDateTime
+    - estado : EstadoOrden
+    - observaciones : String
+    - total : BigDecimal
+    + getId() : Long
+    + getFechaCreacion() : LocalDateTime
+    + getFechaFinalizacion() : LocalDateTime
+    + getEstado() : EstadoOrden
+    + getObservaciones() : String
+    + getTotal() : BigDecimal
+    + setId(Long) : void
+    + setFechaCreacion(LocalDateTime) : void
+    + setFechaFinalizacion(LocalDateTime) : void
+    + setEstado(EstadoOrden) : void
+    + setObservaciones(String) : void
+    + setTotal(BigDecimal) : void
+  }
+
+  class OrdenServicio {
+    - id : Long
+    - precioAplicado : BigDecimal
+    - observacion : String
+    + getId() : Long
+    + getPrecioAplicado() : BigDecimal
+    + getObservacion() : String
+    + setId(Long) : void
+    + setPrecioAplicado(BigDecimal) : void
+    + setObservacion(String) : void
+  }
+
+  class Pago {
+    - id : Long
+    - monto : BigDecimal
+    - fechaPago : LocalDateTime
+    - metodoPago : MetodoPago
+    - referencia : String
+    + getId() : Long
+    + getMonto() : BigDecimal
+    + getFechaPago() : LocalDateTime
+    + getMetodoPago() : MetodoPago
+    + getReferencia() : String
+    + setId(Long) : void
+    + setMonto(BigDecimal) : void
+    + setFechaPago(LocalDateTime) : void
+    + setMetodoPago(MetodoPago) : void
+    + setReferencia(String) : void
+  }
+}
+
+' ==================== DTO ====================
+
+package "dto" {
+
+  class OrdenDetalleDTO {
+    - ordenId : Long
+    - estado : EstadoOrden
+    - fechaCreacion : LocalDateTime
+    - placaVehiculo : String
+    - nombreCliente : String
+    - servicios : List<String>
+    - total : BigDecimal
+    - pagada : boolean
+    + getOrdenId() : Long
+    + getEstado() : EstadoOrden
+    + getFechaCreacion() : LocalDateTime
+    + getPlacaVehiculo() : String
+    + getNombreCliente() : String
+    + getServicios() : List<String>
+    + getTotal() : BigDecimal
+    + isPagada() : boolean
+    + setOrdenId(Long) : void
+    + setEstado(EstadoOrden) : void
+    + setFechaCreacion(LocalDateTime) : void
+    + setPlacaVehiculo(String) : void
+    + setNombreCliente(String) : void
+    + setServicios(List) : void
+    + setTotal(BigDecimal) : void
+    + setPagada(boolean) : void
+  }
+
+  class PagoRequestDTO {
+    - ordenId : Long
+    - monto : BigDecimal
+    - metodoPago : MetodoPago
+    - referencia : String
+    + getOrdenId() : Long
+    + getMonto() : BigDecimal
+    + getMetodoPago() : MetodoPago
+    + getReferencia() : String
+    + setOrdenId(Long) : void
+    + setMonto(BigDecimal) : void
+    + setMetodoPago(MetodoPago) : void
+    + setReferencia(String) : void
+  }
+}
+
+' ==================== REPOSITORY ====================
+
+package "repository" {
+
+  interface ClienteRepository {
+    + findByCedula(String) : Optional<Cliente>
+    + existsByCedula(String) : boolean
+  }
+
+  interface VehiculoRepository {
+    + findByPlaca(String) : Optional<Vehiculo>
+    + findByClienteId(Long) : List<Vehiculo>
+    + existsByPlaca(String) : boolean
+  }
+
+  interface OrdenRepository {
+    + findByVehiculoId(Long) : List<Orden>
+    + findByEstado(EstadoOrden) : List<Orden>
+  }
+
+  interface ServicioRepository {
+    + findByActivoTrue() : List<Servicio>
+  }
+
+  interface OrdenServicioRepository {
+    + findByOrdenId(Long) : List<OrdenServicio>
+  }
+
+  interface PagoRepository {
+    + findByOrdenId(Long) : Optional<Pago>
+    + existsByOrdenId(Long) : boolean
+  }
+}
+
+' ==================== SERVICE ====================
+
+package "service" {
+
+  class ClienteService {
+    - clienteRepository : ClienteRepository
+    + listarTodos() : List<Cliente>
+    + buscarPorId(Long) : Cliente
+    + buscarPorCedula(String) : Cliente
+    + guardar(Cliente) : Cliente
+    + actualizar(Long, Cliente) : Cliente
+    + eliminar(Long) : void
+  }
+
+  class VehiculoService {
+    - vehiculoRepository : VehiculoRepository
+    - clienteService : ClienteService
+    + listarTodos() : List<Vehiculo>
+    + buscarPorId(Long) : Vehiculo
+    + buscarPorPlaca(String) : Vehiculo
+    + listarPorCliente(Long) : List<Vehiculo>
+    + guardar(Vehiculo, Long) : Vehiculo
+    + eliminar(Long) : void
+  }
+
+  class ServicioService {
+    - servicioRepository : ServicioRepository
+    + listarTodos() : List<Servicio>
+    + listarActivos() : List<Servicio>
+    + buscarPorId(Long) : Servicio
+    + guardar(Servicio) : Servicio
+    + actualizar(Long, Servicio) : Servicio
+    + eliminar(Long) : void
+  }
+
+  class OrdenService {
+    - ordenRepository : OrdenRepository
+    - vehiculoService : VehiculoService
+    - servicioService : ServicioService
+    - ordenServicioRepository : OrdenServicioRepository
+    + listarTodas() : List<Orden>
+    + buscarPorId(Long) : Orden
+    + listarPorEstado(EstadoOrden) : List<Orden>
+    + crearOrden(Long, String) : Orden
+    + agregarServicio(Long, Long, String) : OrdenServicio
+    + cambiarEstado(Long, EstadoOrden) : Orden
+    + obtenerDetalle(Long) : OrdenDetalleDTO
+    - recalcularTotal(Orden) : void
+  }
+
+  class PagoService {
+    - pagoRepository : PagoRepository
+    - ordenService : OrdenService
+    + listarTodos() : List<Pago>
+    + buscarPorOrden(Long) : Pago
+    + registrarPago(PagoRequestDTO) : Pago
+  }
+}
+
+' ==================== CONTROLLER ====================
+
+package "controller" {
+
+  class ClienteController {
+    - clienteService : ClienteService
+    + listar() : ResponseEntity<List<Cliente>>
+    + buscarPorId(Long) : ResponseEntity<Cliente>
+    + crear(Cliente) : ResponseEntity<Cliente>
+    + actualizar(Long, Cliente) : ResponseEntity<Cliente>
+    + eliminar(Long) : ResponseEntity<Void>
+  }
+
+  class VehiculoController {
+    - vehiculoService : VehiculoService
+    + listar() : ResponseEntity<List<Vehiculo>>
+    + buscarPorId(Long) : ResponseEntity<Vehiculo>
+    + buscarPorPlaca(String) : ResponseEntity<Vehiculo>
+    + porCliente(Long) : ResponseEntity<List<Vehiculo>>
+    + crear(Vehiculo, Long) : ResponseEntity<Vehiculo>
+    + eliminar(Long) : ResponseEntity<Void>
+  }
+
+  class ServicioController {
+    - servicioService : ServicioService
+    + listar() : ResponseEntity<List<Servicio>>
+    + listarActivos() : ResponseEntity<List<Servicio>>
+    + buscarPorId(Long) : ResponseEntity<Servicio>
+    + crear(Servicio) : ResponseEntity<Servicio>
+    + actualizar(Long, Servicio) : ResponseEntity<Servicio>
+    + eliminar(Long) : ResponseEntity<Void>
+  }
+
+  class OrdenController {
+    - ordenService : OrdenService
+    + listar() : ResponseEntity<List<Orden>>
+    + buscarPorId(Long) : ResponseEntity<Orden>
+    + detalle(Long) : ResponseEntity<OrdenDetalleDTO>
+    + porEstado(EstadoOrden) : ResponseEntity<List<Orden>>
+    + crear(Long, Map) : ResponseEntity<Orden>
+    + agregarServicio(Long, Long, Map) : ResponseEntity<OrdenServicio>
+    + cambiarEstado(Long, Map) : ResponseEntity<Orden>
+  }
+
+  class PagoController {
+    - pagoService : PagoService
+    + listar() : ResponseEntity<List<Pago>>
+    + porOrden(Long) : ResponseEntity<Pago>
+    + registrar(PagoRequestDTO) : ResponseEntity<Pago>
+  }
+}
+
+' ==================== RELACIONES DE MODELO ====================
+
+Cliente "1" *-- "0..*" Vehiculo : tiene >
+Vehiculo "1" *-- "0..*" Orden : genera >
+Orden "1" *-- "1..*" OrdenServicio : contiene >
+Servicio "1" *-- "0..*" OrdenServicio : incluido en >
+Orden "1" *-- "0..1" Pago : tiene >
+
+Orden --> EstadoOrden : usa
+Vehiculo --> TipoVehiculo : usa
+Pago --> MetodoPago : usa
+OrdenDetalleDTO --> EstadoOrden : usa
+PagoRequestDTO --> MetodoPago : usa
+
+' ==================== RELACIONES CONTROLLER -> SERVICE ====================
+
+ClienteController --> ClienteService : usa
+VehiculoController --> VehiculoService : usa
+ServicioController --> ServicioService : usa
+OrdenController --> OrdenService : usa
+PagoController --> PagoService : usa
+
+' ==================== RELACIONES SERVICE -> REPOSITORY ====================
+
+ClienteService --> ClienteRepository : usa
+VehiculoService --> VehiculoRepository : usa
+VehiculoService --> ClienteService : usa
+ServicioService --> ServicioRepository : usa
+OrdenService --> OrdenRepository : usa
+OrdenService --> OrdenServicioRepository : usa
+OrdenService --> VehiculoService : usa
+OrdenService --> ServicioService : usa
+OrdenService --> OrdenDetalleDTO : produce
+PagoService --> PagoRepository : usa
+PagoService --> OrdenService : usa
+PagoService --> PagoRequestDTO : consume
+
+' ==================== RELACIONES REPOSITORY -> MODEL ====================
+
+ClienteRepository ..> Cliente : gestiona
+VehiculoRepository ..> Vehiculo : gestiona
+OrdenRepository ..> Orden : gestiona
+ServicioRepository ..> Servicio : gestiona
+OrdenServicioRepository ..> OrdenServicio : gestiona
+PagoRepository ..> Pago : gestiona
+
+@enduml
